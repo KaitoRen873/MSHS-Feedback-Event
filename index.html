@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSHS Event Reviewer · School Event Feedback</title>
+    <style>
+        :root {
+            --bg: #fff9e6;
+            --surface: #ffffff;
+            --surface-alt: #fff4d6;
+            --border: #f0d78c;
+            --text: #1e293b;
+            --text-secondary: #5b4636;
+            --text-muted: #8b7a5e;
+            --primary: #f59e0b;
+            --primary-hover: #e68a00;
+            --primary-light: #fff3cd;
+            --star: #f59e0b;
+            --star-empty: #d4c5a9;
+            --danger: #ef4444;
+            --danger-light: #fee2e2;
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.03);
+            --shadow: 0 4px 12px rgba(0,0,0,0.06);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.08);
+            --shadow-lg: 0 16px 32px rgba(0,0,0,0.12);
+            --radius-sm: 12px;
+            --radius: 16px;
+            --radius-lg: 20px;
+            --radius-xl: 24px;
+            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --glass-bg: rgba(255,255,245,0.8);
+            --glass-border: rgba(245,158,11,0.2);
+            --gradient-soft: linear-gradient(135deg, #fffbeb 0%, #fff7e0 100%);
+            --bg-animation: none;
+        }
+
+        body.dark {
+            --bg: #1a1a0f;
+            --surface: #2b2b1a;
+            --surface-alt: #3a3a22;
+            --border: #5c4a1f;
+            --text: #f5f0e6;
+            --text-secondary: #c4b69c;
+            --text-muted: #8a8060;
+            --primary: #fbbf24;
+            --primary-hover: #f59e0b;
+            --primary-light: #3a3514;
+            --star: #fbbf24;
+            --star-empty: #5c4a1f;
+            --danger: #f87171;
+            --danger-light: #3b2020;
+            --success: #34d399;
+            --success-light: #1a3a2e;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.4);
+            --shadow: 0 4px 12px rgba(0,0,0,0.5);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.6);
+            --shadow-lg: 0 16px 32px rgba(0,0,0,0.7);
+            --glass-bg: rgba(30,30,15,0.85);
+            --glass-border: rgba(245,158,11,0.15);
+            --gradient-soft: linear-gradient(135deg, #1a1a0a 0%, #232312 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+            background-image: var(--gradient-soft);
+            background-attachment: fixed;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Lively background floating shapes */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 20% 30%, rgba(245,158,11,0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 70%, rgba(245,158,11,0.05) 0%, transparent 50%);
+            animation: floatBg 12s ease-in-out infinite alternate;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes floatBg {
+            0% { transform: scale(1) translate(0,0); }
+            100% { transform: scale(1.02) translate(10px, 10px); }
+        }
+
+        .header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+            transition: background 0.3s;
+        }
+        .nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .logo {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            transition: transform 0.3s;
+        }
+        .logo:hover { transform: scale(1.02); }
+        .logo .icon {
+            width: 44px;
+            height: 44px;
+            background: var(--primary);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1e293b;
+            font-size: 1.6rem;
+            box-shadow: 0 4px 15px rgba(245,158,11,0.4);
+            animation: iconPulse 2s infinite;
+        }
+        @keyframes iconPulse {
+            0% { transform: scale(1); box-shadow: 0 4px 15px rgba(245,158,11,0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 6px 20px rgba(245,158,11,0.6); }
+            100% { transform: scale(1); box-shadow: 0 4px 15px rgba(245,158,11,0.4); }
+        }
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .live-datetime {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            background: var(--surface-alt);
+            padding: 6px 14px;
+            border-radius: 50px;
+            border: 1px solid var(--border);
+            white-space: nowrap;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s;
+        }
+        .live-datetime:hover { background: var(--primary-light); }
+        .live-datetime .clock-icon { font-size: 1.1rem; }
+        .btn {
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+            background: transparent;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #1e293b;
+            box-shadow: 0 6px 18px rgba(245,158,11,0.35);
+            animation: gentleGlow 2.5s infinite alternate;
+        }
+        @keyframes gentleGlow {
+            0% { box-shadow: 0 6px 18px rgba(245,158,11,0.3); }
+            100% { box-shadow: 0 8px 24px rgba(245,158,11,0.5); }
+        }
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(245,158,11,0.5);
+        }
+        .btn-outline {
+            border: 2px solid var(--border);
+            color: var(--text);
+            background: var(--surface);
+        }
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+        .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-ghost {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 8px 12px;
+            border-radius: 50%;
+            transition: all 0.2s;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+        .btn-ghost:hover { background: var(--surface-alt); color: var(--text); transform: scale(1.1); }
+        .theme-toggle {
+            font-size: 1.2rem;
+            background: var(--surface-alt);
+            border-radius: 50px;
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text);
+        }
+        .theme-toggle:hover { background: var(--primary-light); border-color: var(--primary); }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 28px 24px;
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 28px;
+            position: relative;
+            z-index: 1;
+        }
+        @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+
+        .tagline {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            letter-spacing: 0.2px;
+            background: var(--glass-bg);
+            display: inline-block;
+            padding: 8px 24px;
+            border-radius: 50px;
+            margin-left: auto;
+            margin-right: auto;
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+        }
+        .stats-bar {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .stat-card {
+            flex: 1;
+            min-width: 130px;
+            background: var(--glass-bg);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s;
+            backdrop-filter: blur(8px);
+            animation: floatCard 3s ease-in-out infinite alternate;
+        }
+        @keyframes floatCard {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-5px); }
+        }
+        .stat-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); }
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .stat-value .star-icon { color: var(--star); font-size: 1.6rem; }
+        .stat-label { font-size: 0.85rem; color: var(--text-secondary); margin-top: 2px; }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            padding: 14px 16px;
+            border-radius: var(--radius);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+        }
+        .toolbar:hover { box-shadow: var(--shadow-md); }
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 11px 18px;
+            border-radius: 50px;
+            border: 2px solid var(--border);
+            background: var(--surface);
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: var(--text);
+            transition: all 0.2s;
+        }
+        .search-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+        .filter-select {
+            padding: 11px 16px;
+            border-radius: 50px;
+            border: 2px solid var(--border);
+            background: var(--surface);
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: inherit;
+            color: var(--text);
+        }
+        .filter-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+
+        .reviews-list { display: flex; flex-direction: column; gap: 18px; }
+        .review-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(8px);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s;
+            animation: cardEntry 0.5s ease forwards;
+        }
+        @keyframes cardEntry {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .review-card:hover {
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: 0 20px 35px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+        .review-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .reviewer-info { display: flex; align-items: center; gap: 12px; }
+        .avatar {
+            width: 46px; height: 46px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        .reviewer-name { font-weight: 700; font-size: 1rem; }
+        .review-date { font-size: 0.78rem; color: var(--text-muted); }
+        .review-category {
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: var(--primary-light);
+            color: var(--primary);
+            letter-spacing: 0.3px;
+        }
+        .stars-display { display: flex; gap: 3px; margin: 8px 0 4px; }
+        .stars-display .star { color: var(--star-empty); font-size: 1.2rem; }
+        .stars-display .star.filled { color: var(--star); }
+        .review-text { color: var(--text); font-size: 0.93rem; line-height: 1.7; margin: 10px 0 14px; white-space: pre-wrap; }
+        .review-card-actions { display: flex; gap: 8px; }
+        .btn-edit {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+        }
+        .btn-edit:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); transform: translateY(-2px); }
+
+        .no-reviews {
+            text-align: center;
+            padding: 56px 24px;
+            color: var(--text-muted);
+            background: var(--glass-bg);
+            border-radius: var(--radius-lg);
+            border: 2px dashed var(--border);
+            backdrop-filter: blur(8px);
+        }
+
+        .form-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--glass-border);
+            position: sticky;
+            top: 110px;
+            transition: all 0.3s;
+            animation: slideUpForm 0.6s ease;
+        }
+        @keyframes slideUpForm {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .form-card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { font-weight: 600; font-size: 0.85rem; margin-bottom: 6px; color: var(--text-secondary); display: block; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            border: 2px solid var(--border);
+            font-size: 0.9rem;
+            font-family: inherit;
+            background: var(--surface-alt);
+            color: var(--text);
+            transition: all 0.2s;
+            resize: vertical;
+        }
+        .form-group textarea.input-error { border-color: var(--danger); }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+            background: var(--surface);
+        }
+        .star-input { display: flex; gap: 6px; font-size: 2.2rem; cursor: pointer; user-select: none; }
+        .star-input .star { color: var(--star-empty); transition: color 0.15s, transform 0.15s; }
+        .star-input .star.active { color: var(--star); transform: scale(1.1); }
+        .star-input .star:hover { transform: scale(1.25); color: var(--star); }
+        .form-feedback { font-size: 0.8rem; margin-top: 6px; min-height: 20px; }
+        .form-feedback.error { color: var(--danger); }
+        .form-feedback.success { color: var(--success); }
+        .btn-submit { width: 100%; justify-content: center; padding: 13px; font-weight: 700; font-size: 1rem; }
+        .cancel-edit-btn { display: none; width: 100%; margin-top: 10px; justify-content: center; }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200;
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+            animation: fadeIn 0.2s ease; backdrop-filter: blur(4px);
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal {
+            background: var(--glass-bg); backdrop-filter: blur(16px);
+            border-radius: var(--radius-xl); padding: 30px; max-width: 460px; width: 100%;
+            box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+            animation: scaleIn 0.25s ease;
+        }
+        @keyframes scaleIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal h3 { margin-bottom: 10px; }
+        .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; }
+
+        .toast {
+            position: fixed; bottom: 24px; right: 24px;
+            background: var(--text); color: var(--bg); padding: 14px 24px;
+            border-radius: 50px; font-weight: 600; z-index: 300;
+            box-shadow: var(--shadow-lg); animation: slideUp 0.35s ease;
+            display: flex; align-items: center; gap: 8px;
+        }
+        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        @media (max-width: 600px) {
+            .container { padding: 12px; }
+            .stat-card { padding: 14px 10px; }
+            .stat-value { font-size: 1.5rem; }
+            .review-card { padding: 16px; }
+            .star-input { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body class="light">
+    <header class="header">
+        <nav class="nav">
+            <a href="#" class="logo">
+                <span class="icon">🏫</span> MSHS Event Reviewer
+            </a>
+            <div class="nav-right">
+                <div class="live-datetime" id="liveDateTime">
+                    <span class="clock-icon">🕒</span>
+                    <span id="timeDisplay">Loading...</span>
+                </div>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                    <span id="themeIcon">🌙</span> <span id="themeText">Dark</span>
+                </button>
+                <button class="btn btn-outline btn-sm" onclick="scrollToForm()">✏️ Write Review</button>
+                <button class="btn btn-ghost" onclick="resetAllData()" title="Clear all data">🗑️</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main class="main-content">
+            <p class="tagline">📣 Share your honest feedback on MSHS events.</p>
+            <section class="stats-bar" id="statsBar">
+                <div class="stat-card"><div class="stat-value" id="statTotal">0</div><div class="stat-label">Total Reviews</div></div>
+                <div class="stat-card"><div class="stat-value" id="statAvg">— <span class="star-icon">★</span></div><div class="stat-label">Average Rating</div></div>
+                <div class="stat-card"><div class="stat-value" id="stat5Star">0</div><div class="stat-label">5-Star Events</div></div>
+            </section>
+            <div class="toolbar">
+                <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search by event name or review..." oninput="renderReviews()">
+                <select class="filter-select" id="sortSelect" onchange="renderReviews()">
+                    <option value="newest">Newest</option>
+                    <option value="oldest">Oldest</option>
+                    <option value="highest">Highest Rated</option>
+                    <option value="lowest">Lowest Rated</option>
+                </select>
+                <select class="filter-select" id="categoryFilter" onchange="renderReviews()">
+                    <option value="all">All Events</option>
+                    <option value="Sports Day">Sports Day</option>
+                    <option value="Science Fair">Science Fair</option>
+                    <option value="Cultural Fest">Cultural Fest</option>
+                    <option value="Graduation">Graduation</option>
+                    <option value="Workshop">Workshop</option>
+                    <option value="Field Trip">Field Trip</option>
+                    <option value="Other">Other</option>
+                </select>
+                <select class="filter-select" id="contentFilter" onchange="renderReviews()">
+                    <option value="all">All Reviews</option>
+                    <option value="clean">Clean Only</option>
+                </select>
+            </div>
+            <section class="reviews-list" id="reviewsList"></section>
+        </main>
+        <aside class="sidebar" id="formSection">
+            <div class="form-card">
+                <h3 id="formTitle">📝 Share Event Feedback</h3>
+                <form id="reviewForm" onsubmit="submitReview(event)">
+                    <input type="hidden" id="editingId" value="">
+                    <div class="form-group">
+                        <label for="reviewerName">Your Name</label>
+                        <input type="text" id="reviewerName" placeholder="e.g. Alex Johnson" required maxlength="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="reviewCategory">Event Type</label>
+                        <select id="reviewCategory" required>
+                            <option value="">Select event...</option>
+                            <option value="Sports Day">Sports Day</option>
+                            <option value="Science Fair">Science Fair</option>
+                            <option value="Cultural Fest">Cultural Fest</option>
+                            <option value="Graduation">Graduation</option>
+                            <option value="Workshop">Workshop</option>
+                            <option value="Field Trip">Field Trip</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Rating</label>
+                        <div class="star-input" id="starInput">
+                            <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
+                        </div>
+                        <input type="hidden" id="ratingValue" value="0" required>
+                        <div class="form-feedback" id="ratingFeedback"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="reviewText">Your Review</label>
+                        <textarea id="reviewText" placeholder="What did you enjoy? What could be improved?" required minlength="10" maxlength="1000"></textarea>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+                            <div class="form-feedback" id="reviewFeedback"></div>
+                            <div style="font-size:0.75rem; color:var(--text-muted);" id="charCount">0 / 1000</div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-submit" id="submitBtn">✅ Submit Review</button>
+                    <button type="button" class="btn btn-outline cancel-edit-btn" id="cancelEditBtn" onclick="cancelEdit()">✖ Cancel Edit</button>
+                </form>
+            </div>
+        </aside>
+    </div>
+
+    <div class="modal-overlay" id="deleteModal" style="display:none;">
+        <div class="modal">
+            <h3>⚠️ Delete Review?</h3>
+            <p>This action is permanent and cannot be undone.</p>
+            <div class="modal-actions">
+                <button class="btn btn-outline btn-sm" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn btn-danger btn-sm" id="confirmDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+    <div id="toastContainer"></div>
+
+    <script>
+        (function() {
+            const STORAGE_KEY = 'mshs_reviews_lively_v1';
+            const INAPPROPRIATE_WORDS = [
+                'damn', 'hell', 'crap', 'stupid', 'idiot', 'moron', 'dumb', 'shut up',
+                'loser', 'ugly', 'hate', 'kill', 'bomb', 'terrorist'
+            ];
+
+            let reviews = [];
+            let selectedRating = 0;
+            let editingId = null;
+            let deleteTargetId = null;
+
+            const reviewsList = document.getElementById('reviewsList');
+            const searchInput = document.getElementById('searchInput');
+            const sortSelect = document.getElementById('sortSelect');
+            const categoryFilter = document.getElementById('categoryFilter');
+            const contentFilter = document.getElementById('contentFilter');
+            const starInput = document.getElementById('starInput');
+            const ratingValue = document.getElementById('ratingValue');
+            const ratingFeedback = document.getElementById('ratingFeedback');
+            const reviewText = document.getElementById('reviewText');
+            const reviewFeedback = document.getElementById('reviewFeedback');
+            const charCount = document.getElementById('charCount');
+            const reviewerName = document.getElementById('reviewerName');
+            const reviewCategory = document.getElementById('reviewCategory');
+            const editingIdInput = document.getElementById('editingId');
+            const submitBtn = document.getElementById('submitBtn');
+            const cancelEditBtn = document.getElementById('cancelEditBtn');
+            const formTitle = document.getElementById('formTitle');
+            const deleteModal = document.getElementById('deleteModal');
+            const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+            const toastContainer = document.getElementById('toastContainer');
+            const statTotal = document.getElementById('statTotal');
+            const statAvg = document.getElementById('statAvg');
+            const stat5Star = document.getElementById('stat5Star');
+            const themeToggle = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            const themeText = document.getElementById('themeText');
+            const timeDisplay = document.getElementById('timeDisplay');
+
+            function loadReviews() {
+                try { reviews = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch(e) { reviews = []; }
+            }
+            function saveReviews() { localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews)); }
+            function generateId() { return 'rev_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2,6); }
+
+            function containsInappropriate(text) {
+                const lowerText = text.toLowerCase();
+                return INAPPROPRIATE_WORDS.some(word => {
+                    const regex = new RegExp(`\\b${word}\\b`, 'i');
+                    return regex.test(lowerText);
+                });
+            }
+
+            function clearContentWarning() {
+                reviewFeedback.textContent = '';
+                reviewFeedback.className = 'form-feedback';
+                reviewText.classList.remove('input-error');
+            }
+
+            reviewText.addEventListener('input', () => {
+                const len = reviewText.value.length;
+                charCount.textContent = len + ' / 1000';
+                charCount.style.color = len > 950 ? 'var(--danger)' : len > 800 ? 'var(--star)' : 'var(--text-muted)';
+                clearContentWarning();
+            });
+
+            function setupStarInput() {
+                starInput.querySelectorAll('.star').forEach(star => {
+                    star.addEventListener('click', () => {
+                        selectedRating = parseInt(star.dataset.value);
+                        ratingValue.value = selectedRating;
+                        updateStarDisplay(selectedRating);
+                        ratingFeedback.textContent = '';
+                    });
+                    star.addEventListener('mouseenter', () => updateStarDisplay(parseInt(star.dataset.value)));
+                });
+                starInput.addEventListener('mouseleave', () => updateStarDisplay(selectedRating));
+            }
+            function updateStarDisplay(value) {
+                starInput.querySelectorAll('.star').forEach(star => star.classList.toggle('active', parseInt(star.dataset.value) <= value));
+            }
+
+            function submitReview(event) {
+                event.preventDefault();
+                const name = reviewerName.value.trim();
+                const category = reviewCategory.value;
+                const text = reviewText.value.trim();
+                const rating = parseInt(ratingValue.value);
+
+                if (!rating || rating < 1 || rating > 5) {
+                    ratingFeedback.textContent = 'Please select a star rating.';
+                    ratingFeedback.className = 'form-feedback error';
+                    return;
+                }
+
+                if (containsInappropriate(text)) {
+                    reviewFeedback.textContent = '⚠️ Inappropriate language detected. Please keep it respectful.';
+                    reviewFeedback.className = 'form-feedback error';
+                    reviewText.classList.add('input-error');
+                    return;
+                }
+
+                if (editingId) {
+                    const idx = reviews.findIndex(r => r.id === editingId);
+                    if (idx !== -1) reviews[idx] = { ...reviews[idx], name, category, rating, text, date: new Date().toISOString() };
+                    showToast('Review updated! ✨', 'success');
+                } else {
+                    reviews.unshift({ id: generateId(), name, category, rating, text, date: new Date().toISOString() });
+                    showToast('Feedback shared! 🎉', 'success');
+                }
+                saveReviews(); renderReviews(); updateStats(); resetForm();
+            }
+
+            function resetForm() {
+                document.getElementById('reviewForm').reset();
+                selectedRating = 0; ratingValue.value = '0'; updateStarDisplay(0);
+                charCount.textContent = '0 / 1000'; ratingFeedback.textContent = '';
+                reviewFeedback.textContent = ''; reviewFeedback.className = 'form-feedback';
+                reviewText.classList.remove('input-error');
+                editingIdInput.value = ''; editingId = null;
+                submitBtn.textContent = '✅ Submit Review'; cancelEditBtn.style.display = 'none';
+                formTitle.textContent = '📝 Share Event Feedback';
+            }
+
+            function cancelEdit() { resetForm(); showToast('Edit cancelled.', ''); }
+
+            function startEditReview(id) {
+                const review = reviews.find(r => r.id === id);
+                if (!review) return;
+                editingId = id; editingIdInput.value = id;
+                reviewerName.value = review.name; reviewCategory.value = review.category;
+                reviewText.value = review.text; selectedRating = review.rating;
+                ratingValue.value = review.rating; updateStarDisplay(review.rating);
+                charCount.textContent = review.text.length + ' / 1000';
+                clearContentWarning();
+                submitBtn.textContent = '✏️ Update Review'; cancelEditBtn.style.display = 'block';
+                formTitle.textContent = '✏️ Edit Review';
+                document.getElementById('formSection').scrollIntoView({ behavior: 'smooth' });
+            }
+
+            function renderReviews() {
+                const searchTerm = searchInput.value.toLowerCase().trim();
+                const sortBy = sortSelect.value;
+                const catFilter = categoryFilter.value;
+                const cleanFilter = contentFilter.value;
+
+                let filtered = reviews.filter(r => {
+                    if (cleanFilter === 'clean' && containsInappropriate(r.text)) return false;
+                    if (catFilter !== 'all' && r.category !== catFilter) return false;
+                    if (searchTerm && !(r.name.toLowerCase().includes(searchTerm) || 
+                                        r.text.toLowerCase().includes(searchTerm) || 
+                                        r.category.toLowerCase().includes(searchTerm))) return false;
+                    return true;
+                });
+
+                if (sortBy === 'newest') filtered.sort((a,b) => new Date(b.date) - new Date(a.date));
+                else if (sortBy === 'oldest') filtered.sort((a,b) => new Date(a.date) - new Date(b.date));
+                else if (sortBy === 'highest') filtered.sort((a,b) => b.rating - a.rating || new Date(b.date) - new Date(a.date));
+                else if (sortBy === 'lowest') filtered.sort((a,b) => a.rating - b.rating || new Date(b.date) - new Date(a.date));
+
+                if (filtered.length === 0) {
+                    reviewsList.innerHTML = `<div class="no-reviews"><span style="font-size:2.5rem;">🎈</span><h3>No reviews match</h3><p>Try adjusting your filters or search.</p></div>`;
+                } else {
+                    reviewsList.innerHTML = filtered.map((r, idx) => {
+                        const initials = r.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+                        const dateStr = new Date(r.date).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+                        const starsHtml = [1,2,3,4,5].map(s => `<span class="star${s <= r.rating ? ' filled' : ''}">★</span>`).join('');
+                        return `
+                        <div class="review-card" style="animation-delay:${idx*0.03}s;">
+                            <div class="review-card-header">
+                                <div class="reviewer-info">
+                                    <div class="avatar">${initials}</div>
+                                    <div><div class="reviewer-name">${escapeHtml(r.name)}</div><div class="review-date">${dateStr}</div></div>
+                                </div>
+                                <span class="review-category">${escapeHtml(r.category)}</span>
+                            </div>
+                            <div class="stars-display">${starsHtml}</div>
+                            <p class="review-text">${escapeHtml(r.text)}</p>
+                            <div class="review-card-actions">
+                                <button class="btn-edit" onclick="startEditReview('${r.id}')">✏️ Edit</button>
+                                <button class="btn-edit" style="color:var(--danger);" onclick="triggerDelete('${r.id}')">🗑️ Delete</button>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+                updateStats();
+            }
+
+            function escapeHtml(str) { const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
+
+            function updateStats() {
+                const total = reviews.length;
+                statTotal.textContent = total;
+                if (total === 0) {
+                    statAvg.innerHTML = '— <span class="star-icon">★</span>';
+                    stat5Star.textContent = '0';
+                } else {
+                    const avg = (reviews.reduce((s,r)=>s+r.rating,0)/total).toFixed(1);
+                    statAvg.innerHTML = avg + ' <span class="star-icon">★</span>';
+                    stat5Star.textContent = reviews.filter(r=>r.rating===5).length;
+                }
+            }
+
+            function triggerDelete(id) { deleteTargetId = id; deleteModal.style.display = 'flex'; }
+            function closeDeleteModal() { deleteModal.style.display = 'none'; deleteTargetId = null; }
+            confirmDeleteBtn.addEventListener('click', () => {
+                if (deleteTargetId) {
+                    reviews = reviews.filter(r => r.id !== deleteTargetId);
+                    saveReviews(); renderReviews(); updateStats();
+                    showToast('Review deleted.', 'error');
+                }
+                closeDeleteModal();
+            });
+            deleteModal.addEventListener('click', (e) => { if (e.target === deleteModal) closeDeleteModal(); });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDeleteModal(); });
+
+            function resetAllData() {
+                if (confirm('Delete all reviews permanently?')) {
+                    reviews = []; saveReviews(); renderReviews(); updateStats(); resetForm();
+                    showToast('All data cleared.', 'error');
+                }
+            }
+
+            function showToast(msg, type='success') {
+                const toast = document.createElement('div'); toast.className = 'toast ' + type; toast.textContent = msg;
+                toastContainer.appendChild(toast);
+                setTimeout(() => { toast.style.opacity='0'; toast.style.transform='translateY(20px)'; toast.style.transition='0.3s'; setTimeout(()=>toast.remove(),300); }, 2800);
+            }
+
+            function scrollToForm() {
+                document.getElementById('formSection').scrollIntoView({ behavior:'smooth' });
+                reviewerName.focus();
+            }
+
+            // Live date and time
+            function updateLiveDateTime() {
+                const now = new Date();
+                const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+                timeDisplay.textContent = now.toLocaleDateString('en-US', options);
+            }
+            updateLiveDateTime();
+            setInterval(updateLiveDateTime, 1000);
+
+            function applyTheme(dark) {
+                if (dark) {
+                    document.body.classList.add('dark'); document.body.classList.remove('light');
+                    themeIcon.textContent = '☀️'; themeText.textContent = 'Light';
+                } else {
+                    document.body.classList.remove('dark'); document.body.classList.add('light');
+                    themeIcon.textContent = '🌙'; themeText.textContent = 'Dark';
+                }
+            }
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            applyTheme(prefersDark);
+            themeToggle.addEventListener('click', () => {
+                const isDark = document.body.classList.contains('dark');
+                applyTheme(!isDark);
+                localStorage.setItem('mshs_theme', !isDark ? 'dark' : 'light');
+            });
+            const savedTheme = localStorage.getItem('mshs_theme');
+            if (savedTheme) applyTheme(savedTheme === 'dark');
+
+            window.submitReview = submitReview;
+            window.startEditReview = startEditReview;
+            window.cancelEdit = cancelEdit;
+            window.triggerDelete = triggerDelete;
+            window.closeDeleteModal = closeDeleteModal;
+            window.resetAllData = resetAllData;
+            window.scrollToForm = scrollToForm;
+            window.renderReviews = renderReviews;
+
+            loadReviews();
+            setupStarInput();
+            renderReviews();
+            updateStats();
+            updateStarDisplay(0);
+        })();
+    </script>
+</body>
+</html>
